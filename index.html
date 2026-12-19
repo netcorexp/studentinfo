@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GradeTrack | Student Grade Manager</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f1f5fb;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+header {
+    background: linear-gradient(120deg, #172554, #2563eb);
+    color: white;
+    padding: 28px 7%;
+}
+
+header h1 {
+    font-size: 28px;
+    margin-bottom: 7px;
+}
+
+header p {
+    color: #dbeafe;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+h2 {
+    font-size: 19px;
+    margin-bottom: 20px;
+    color: #172554;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: #475569;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.weight {
+    color: #64748b;
+    font-size: 11px;
+    margin-top: -10px;
+    margin-bottom: 12px;
+}
+
+button {
+    padding: 13px 20px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.reset {
+    background: #e2e8f0;
+    color: #334155;
+    margin-left: 8px;
+}
+
+.reset:hover {
+    background: #cbd5e1;
+}
+
+.result {
+    text-align: center;
+    padding: 35px 20px;
+    background: linear-gradient(145deg, #eff6ff, #f8fafc);
+    border-radius: 13px;
+}
+
+.grade {
+    font-size: 65px;
+    font-weight: 800;
+    color: #2563eb;
+    margin: 10px;
+}
+
+.average {
+    font-size: 34px;
+    font-weight: 700;
+    margin: 12px;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 18px;
+    border-radius: 30px;
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.progress {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 18px 0;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #38bdf8);
+    transition: width 0.6s;
+}
+
+.details {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.message {
+    color: #475569;
+    line-height: 1.6;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Congratulations popup */
+.popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    padding: 20px;
+}
+
+.popup {
+    background: white;
+    padding: 35px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+    animation: appear 0.4s ease;
+}
+
+.popup h2 {
+    font-size: 25px;
+    margin: 12px 0;
+}
+
+.trophy {
+    font-size: 65px;
+}
+
+.popup p {
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+@keyframes appear {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+footer {
+    text-align: center;
+    color: #94a3b8;
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media(max-width: 750px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 25px 20px;
+    }
+
+    .score-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎓 GradeTrack</h1>
+    <p>Student Performance & Grade Management System</p>
+</header>
+
+<div class="container">
+
+<div class="dashboard">
+
+<!-- Student form -->
+<div>
+
+<div class="card">
+<h2>👨‍🎓 Student Information</h2>
+
+<label>Student Full Name</label>
+<input type="text" id="studentName"
+placeholder="Enter student name">
+
+<label>Student ID</label>
+<input type="text" id="studentID"
+placeholder="Enter student ID">
+
+<label>Class / Department</label>
+<input type="text" id="studentClass"
+placeholder="Enter class or department">
+
+<label>Subject</label>
+<input type="text" id="subject"
+placeholder="Enter subject name">
+</div>
+
+<div class="card">
+<h2>📝 Enter Student Scores</h2>
+
+<p class="weight">
+Enter scores out of 100 for each assessment.
+</p>
+
+<div class="score-grid">
+
+<div>
+<label>Assignment (20%)</label>
+<input type="number" id="assignment"
+placeholder="0 - 100" min="0" max="100">
+</div>
+
+<div>
+<label>Quiz (20%)</label>
+<input type="number" id="quiz"
+placeholder="0 - 100" min="0" max="100">
+</div>
+
+<div>
+<label>Midterm (25%)</label>
+<input type="number" id="midterm"
+placeholder="0 - 100" min="0" max="100">
+</div>
+
+<div>
+<label>Final Exam (35%)</label>
+<input type="number" id="finalExam"
+placeholder="0 - 100" min="0" max="100">
+</div>
+
+</div>
+
+<button onclick="calculateGrade()">
+Calculate Final Grade →
+</button>
+
+<button class="reset" onclick="resetForm()">
+Reset
+</button>
+</div>
+
+</div>
+
+<!-- Results -->
+<div>
+
+<div class="card">
+<h2>📊 Academic Results</h2>
+
+<div id="emptyMessage" class="result">
+    <div style="font-size:45px">📚</div>
+    <h3>Ready to calculate?</h3>
+    <p class="message">
+    Enter student information and scores
+    to see the final academic results.
+    </p>
+</div>
+
+<div id="results" class="hidden">
+
+<div class="result">
+
+<p>FINAL LETTER GRADE</p>
+
+<div class="grade" id="grade">A</div>
+
+<div class="average" id="average">0%</div>
+
+<div class="status" id="status">PASS</div>
+
+<div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<p id="performanceText" class="message"></p>
+
+</div>
+
+<h2 style="margin-top:25px">Result Breakdown</h2>
+
+<div class="details">
+<span>Assignment contribution</span>
+<strong id="assignmentResult">0</strong>
+</div>
+
+<div class="details">
+<span>Quiz contribution</span>
+<strong id="quizResult">0</strong>
+</div>
+
+<div class="details">
+<span>Midterm contribution</span>
+<strong id="midtermResult">0</strong>
+</div>
+
+<div class="details">
+<span>Final exam contribution</span>
+<strong id="finalResult">0</strong>
+</div>
+
+<div class="details">
+<span>Student</span>
+<strong id="resultName">-</strong>
+</div>
+
+<div class="details">
+<span>Subject</span>
+<strong id="resultSubject">-</strong>
+</div>
+
+</div>
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- Popup -->
+<div class="popup-overlay" id="popup">
+<div class="popup">
+    <div class="trophy">🏆</div>
+    <h2 id="popupTitle">Congratulations!</h2>
+    <p id="popupMessage">
+    Excellent work! Keep it up!
+    </p>
+    <button onclick="closePopup()">Awesome! 🎉</button>
+</div>
+</div>
+
+<footer>
+    © 2026 GradeTrack | Student Grade Management System
+</footer>
+
+<script>
+
+function calculateGrade() {
+
+    const name = document.getElementById("studentName").value.trim();
+    const id = document.getElementById("studentID").value.trim();
+    const studentClass = document.getElementById("studentClass").value.trim();
+    const subject = document.getElementById("subject").value.trim();
+
+    const assignment = document.getElementById("assignment").value;
+    const quiz = document.getElementById("quiz").value;
+    const midterm = document.getElementById("midterm").value;
+    const finalExam = document.getElementById("finalExam").value;
+
+    // Validate student information
+    if (!name || !id || !studentClass || !subject) {
+        alert("Please complete all student information!");
+        return;
+    }
+
+    const scores = [assignment, quiz, midterm, finalExam];
+
+    if (scores.some(score => score === "" ||
+        !Number.isFinite(Number(score)) ||
+        Number(score) < 0 || Number(score) > 100)) {
+        alert("Please enter all scores between 0 and 100!");
+        return;
+    }
+
+    const a = Number(assignment);
+    const q = Number(quiz);
+    const m = Number(midterm);
+    const f = Number(finalExam);
+
+    // Calculate weighted final score
+    const assignmentMark = a * 0.20;
+    const quizMark = q * 0.20;
+    const midtermMark = m * 0.25;
+    const finalMark = f * 0.35;
+
+    const average = assignmentMark +
+                    quizMark +
+                    midtermMark +
+                    finalMark;
+
+    // Determine letter grade
+    let grade;
+    let message;
+
+    if (average >= 90) {
+        grade = "A+";
+        message = "Outstanding performance! You are an academic superstar!";
+    }
+    else if (average >= 80) {
+        grade = "A";
+        message = "Excellent work! Keep reaching for the stars!";
+    }
+    else if (average >= 70) {
+        grade = "B";
+        message = "Great job! You are doing very well!";
+    }
+    else if (average >= 60) {
+        grade = "C";
+        message = "Good effort! There is still room to improve!";
+    }
+    else if (average >= 50) {
+        grade = "D";
+        message = "You passed! Keep working hard!";
+    }
+    else {
+        grade = "F";
+        message = "Don't give up. Learn from this and try again!";
+    }
+
+    const passed = average >= 50;
+
+    // Display results
+    document.getElementById("emptyMessage").classList.add("hidden");
+    document.getElementById("results").classList.remove("hidden");
+
+    document.getElementById("grade").textContent = grade;
+    document.getElementById("average").textContent =
+        average.toFixed(2) + "%";
+
+    document.getElementById("status").textContent =
+        passed ? "PASS" : "FAIL";
+
+    document.getElementById("status").style.background =
+        passed ? "#dcfce7" : "#fee2e2";
+
+    document.getElementById("status").style.color =
+        passed ? "#15803d" : "#b91c1c";
+
+    document.getElementById("performanceText").textContent = message;
+
+    document.getElementById("progressBar").style.width =
+        average + "%";
+
+    document.getElementById("assignmentResult").textContent =
+        assignmentMark.toFixed(2) + "/20";
+
+    document.getElementById("quizResult").textContent =
+        quizMark.toFixed(2) + "/20";
+
+    document.getElementById("midtermResult").textContent =
+        midtermMark.toFixed(2) + "/25";
+
+    document.getElementById("finalResult").textContent =
+        finalMark.toFixed(2) + "/35";
+
+    document.getElementById("resultName").textContent = name;
+    document.getElementById("resultSubject").textContent = subject;
+
+    // Congratulations popup for high grades
+    if (average >= 80) {
+        document.getElementById("popupTitle").textContent =
+            "Congratulations, " + name + "! 🎉";
+
+        document.getElementById("popupMessage").textContent =
+            "Amazing achievement! You scored " +
+            average.toFixed(2) +
+            "% and earned grade " + grade +
+            ". Keep up the fantastic work!";
+
+        document.getElementById("popup").style.display = "flex";
+    }
+
+    // Scroll to results on mobile
+    document.getElementById("results").scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
+}
+
+function closePopup() {
+    document.getElementById("popup").style.display = "none";
+}
+
+function resetForm() {
+
+    const fields = [
+        "studentName", "studentID", "studentClass",
+        "subject", "assignment", "quiz",
+        "midterm", "finalExam"
+    ];
+
+    fields.forEach(field => {
+        document.getElementById(field).value = "";
+    });
+
+    document.getElementById("results").classList.add("hidden");
+    document.getElementById("emptyMessage").classList.remove("hidden");
+    document.getElementById("popup").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
